@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 
 const host = process.env.TAURI_DEV_HOST;
+const root = process.cwd().replaceAll("\\", "/");
 
 export default defineConfig(async () => ({
   // Prevent vite from obscuring Rust errors
@@ -18,8 +19,10 @@ export default defineConfig(async () => ({
         }
       : undefined,
     watch: {
-      // Tell vite to ignore watching `src-tauri`
-      ignored: ["**/src-tauri/**"],
+      // Tell vite to ignore watching `src-tauri`, and git worktrees (copies of this repo on
+      // other branches). The worktrees path is anchored to this checkout: a `**/` pattern would
+      // also match every file when vite runs from inside a worktree.
+      ignored: ["**/src-tauri/**", `${root}/.claude/worktrees/**`],
     },
   },
   // to access the Tauri environment variables set by the CLI with information about the current target
